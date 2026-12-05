@@ -47,8 +47,8 @@ AI:`;
       success: true,
       message: text,
     };
-  } catch (error: any) {
-    console.error("Course Chat Error:", error);
+  } catch {
+    console.error("Course Chat Error:");
     return {
       success: false,
       error: "Failed to generate response",

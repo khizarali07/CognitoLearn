@@ -18,6 +18,6 @@ https.get(url, (res) => {
       } else {
         console.log("ERROR: " + JSON.stringify(json));
       }
-    } catch (e) { console.log("PARSE_ERROR"); }
+    } catch { console.log("PARSE_ERROR"); }
   });
 });

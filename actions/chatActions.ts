@@ -6,7 +6,6 @@ import { connectToDB } from "@/lib/mongoose";
 import Message from "@/models/Message";
 import Annotation from "@/models/Annotation";
 import { GoogleGenerativeAI } from "@google/generative-ai";
-import mongoose from "mongoose";
 
 const genAI = new GoogleGenerativeAI(process.env.GOOGLE_GEMINI_API_KEY!);
 
@@ -28,7 +27,7 @@ export async function getCurrentUserId(): Promise<string> {
     }
 
     return payload.userId as string;
-  } catch (error) {
+  } catch {
     throw new Error("Unauthorized: Token verification failed");
   }
 }
@@ -53,11 +52,11 @@ export async function getBookMessages(bookId: string) {
         annotationId: msg.annotationId?.toString(),
       })),
     };
-  } catch (error: any) {
-    console.error("Get messages error:", error);
+  } catch {
+    console.error("Get messages error:");
     return {
       success: false,
-      error: error.message || "Failed to fetch messages",
+      error: "Failed to fetch messages",
       messages: [],
     };
   }
@@ -135,11 +134,11 @@ export async function sendChatMessage(
         createdAt: aiMsg.createdAt.toISOString(),
       },
     };
-  } catch (error: any) {
-    console.error("Send message error:", error);
+  } catch {
+    console.error("Send message error:");
     return {
       success: false,
-      error: error.message || "Failed to send message",
+      error: "Failed to send message",
     };
   }
 }

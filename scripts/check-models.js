@@ -1,4 +1,3 @@
-const { GoogleGenerativeAI } = require("@google/generative-ai");
 require("dotenv").config({ path: ".env.local" });
 
 async function listModels() {
@@ -8,8 +7,6 @@ async function listModels() {
     return;
   }
 
-  const genAI = new GoogleGenerativeAI(apiKey);
-  
   try {
     // For listing models, we might need to use the API directly or a specific method if the SDK doesn't expose it easily on the main class
     // The SDK usually has a model manager or similar, but let's try to just use a known model to see if it works, 

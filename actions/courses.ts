@@ -4,11 +4,33 @@ import { redirect } from "next/navigation";
 import dbConnect from "@/lib/mongoose";
 import Course from "@/models/Course";
 import Video from "@/models/Video";
-import User from "@/models/User";
+import type { Types } from "mongoose";
 import { validateDriveLink } from "@/lib/google-drive-service";
 import { extractGoogleDriveVideos } from "@/app/actions/googleDrive";
 import fs from "fs";
 import path from "path";
+
+type CourseRecord = {
+  _id: Types.ObjectId;
+  title: string;
+  ownerId: Types.ObjectId;
+  sourceType: "local" | "google-drive";
+  sourcePathOrLink: string;
+  totalVideos: number;
+  completedVideos: number;
+  videos: Types.ObjectId[];
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+type VideoRecord = {
+  _id: Types.ObjectId;
+  courseId: Types.ObjectId;
+  title: string;
+  videoUrl: string;
+  isCompleted: boolean;
+  order: number;
+};
 
 // Mock user ID for demonstration (in a real app, get this from session)
 const MOCK_USER_ID = "67890abcdef1234567890123";
@@ -18,12 +40,12 @@ export async function getUserCourses() {
     await dbConnect();
 
     // In production, get user ID from session
-    const courses = await Course.find({ ownerId: MOCK_USER_ID })
+    const courses = (await Course.find({ ownerId: MOCK_USER_ID })
       .sort({ createdAt: -1 })
-      .lean();
+      .lean()) as unknown as CourseRecord[];
 
     // Convert MongoDB ObjectIds to strings for serialization
-    return courses.map((course: any) => ({
+    return courses.map((course) => ({
       _id: course._id.toString(),
       title: course.title,
       ownerId: course.ownerId.toString(),
@@ -31,9 +53,9 @@ export async function getUserCourses() {
       sourcePathOrLink: course.sourcePathOrLink,
       totalVideos: course.totalVideos,
       completedVideos: course.completedVideos,
-      videos: course.videos.map((v: any) => v.toString()),
-      createdAt: course.createdAt,
-      updatedAt: course.updatedAt,
+      videos: course.videos.map((videoId) => videoId.toString()),
+      createdAt: course.createdAt.toISOString(),
+      updatedAt: course.updatedAt.toISOString(),
     }));
   } catch (error) {
     console.error("Get user courses error:", error);
@@ -45,22 +67,26 @@ export async function getCourseWithVideos(courseId: string) {
   try {
     await dbConnect();
 
-    const course = await Course.findById(courseId).lean();
+    const course = (await Course.findById(courseId).lean()) as unknown as
+      | CourseRecord
+      | null;
     if (!course) {
       throw new Error("Course not found");
     }
 
-    const videos = await Video.find({ courseId }).sort({ order: 1 }).lean();
+    const videos = (await Video.find({ courseId })
+      .sort({ order: 1 })
+      .lean()) as unknown as VideoRecord[];
 
     return {
-      _id: (course as any)._id.toString(),
-      title: (course as any).title,
-      ownerId: (course as any).ownerId.toString(),
-      sourceType: (course as any).sourceType,
-      sourcePathOrLink: (course as any).sourcePathOrLink,
-      totalVideos: (course as any).totalVideos,
-      completedVideos: (course as any).completedVideos,
-      videos: videos.map((video: any) => ({
+      _id: course._id.toString(),
+      title: course.title,
+      ownerId: course.ownerId.toString(),
+      sourceType: course.sourceType,
+      sourcePathOrLink: course.sourcePathOrLink,
+      totalVideos: course.totalVideos,
+      completedVideos: course.completedVideos,
+      videos: videos.map((video) => ({
         _id: video._id.toString(),
         courseId: video.courseId.toString(),
         title: video.title,

@@ -5,13 +5,12 @@ import { revalidatePath } from "next/cache";
 import dbConnect from "@/lib/mongoose";
 import Course from "@/models/Course";
 import Video from "@/models/Video";
-import User from "@/models/User";
+import type { Types } from "mongoose";
 import {
   extractVideosFromDriveLink,
   validateDriveLink,
 } from "@/lib/google-drive-service";
 import path from "path";
-import fs from "fs";
 
 export async function createCourse(formData: FormData) {
   const title = formData.get("title") as string;
@@ -50,7 +49,7 @@ export async function createCourse(formData: FormData) {
     });
 
     // Process videos based on source type
-    let videos = [];
+    const videos: Types.ObjectId[] = [];
 
     if (sourceType === "google-drive") {
       try {
@@ -173,13 +172,21 @@ export async function getCourseWithVideos(courseId: string) {
       throw new Error("Course not found");
     }
 
+    const populatedVideos = course.videos as unknown as {
+      _id: Types.ObjectId;
+      title: string;
+      videoUrl: string;
+      isCompleted: boolean;
+      order: number;
+    }[];
+
     return {
       _id: course._id.toString(),
       title: course.title,
       sourceType: course.sourceType,
       totalVideos: course.totalVideos,
       completedVideos: course.completedVideos,
-      videos: course.videos.map((video: any) => ({
+      videos: populatedVideos.map((video) => ({
         _id: video._id.toString(),
         title: video.title,
         videoUrl: video.videoUrl,

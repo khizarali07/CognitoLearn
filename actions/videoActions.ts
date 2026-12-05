@@ -3,7 +3,6 @@
 import dbConnect from "@/lib/mongoose";
 import Annotation from "@/models/Annotation";
 import { getCurrentUserId } from "./bookActions"; // Reusing auth logic
-import mongoose from "mongoose";
 
 export async function createVideoAnnotation(
   videoId: string,
@@ -25,9 +24,9 @@ export async function createVideoAnnotation(
     });
 
     return { success: true, annotation: JSON.parse(JSON.stringify(annotation)) };
-  } catch (error: any) {
-    console.error("Create video annotation error:", error);
-    return { success: false, error: error.message };
+  } catch {
+    console.error("Create video annotation error:");
+    return { success: false, error: "Request failed" };
   }
 }
 
@@ -44,9 +43,9 @@ export async function getVideoAnnotations(videoId: string) {
       success: true,
       annotations: JSON.parse(JSON.stringify(annotations)),
     };
-  } catch (error: any) {
-    console.error("Get video annotations error:", error);
-    return { success: false, error: error.message };
+  } catch {
+    console.error("Get video annotations error:");
+    return { success: false, error: "Request failed" };
   }
 }
 
@@ -65,8 +64,8 @@ export async function deleteVideoAnnotation(annotationId: string) {
     }
 
     return { success: true };
-  } catch (error: any) {
-    console.error("Delete video annotation error:", error);
-    return { success: false, error: error.message };
+  } catch {
+    console.error("Delete video annotation error:");
+    return { success: false, error: "Request failed" };
   }
 }

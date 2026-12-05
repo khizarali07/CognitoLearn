@@ -27,7 +27,7 @@ export async function getCurrentUserId(): Promise<string> {
     }
 
     return payload.userId as string;
-  } catch (error) {
+  } catch {
     throw new Error("Unauthorized: Token verification failed");
   }
 }
@@ -74,7 +74,7 @@ export async function uploadBookPDF(formData: FormData) {
     } catch {
       try {
         await fs.mkdir(uploadDir, { recursive: true });
-      } catch (err) {
+      } catch {
         // Fallback to /tmp for Vercel (Note: Files will be lost on redeploy/cold start)
         console.warn(
           "⚠️ Could not create public/uploads, falling back to /tmp"
@@ -121,18 +121,16 @@ export async function uploadBookPDF(formData: FormData) {
       lastAccessedAt: new Date(),
     });
 
-    console.log("✅ Book document created:", newBook._id);
-
     return {
       success: true,
       bookId: newBook._id.toString(),
       title: newBook.title,
     };
-  } catch (error: any) {
-    console.error("Upload book error:", error);
+  } catch {
+    console.error("Upload book error:");
     return {
       success: false,
-      error: error.message || "Failed to upload book",
+      error: "Failed to upload book",
     };
   }
 }
@@ -157,11 +155,11 @@ export async function getUserBooks() {
         createdAt: doc.createdAt?.toISOString(),
       })),
     };
-  } catch (error: any) {
-    console.error("Get books error:", error);
+  } catch {
+    console.error("Get books error:");
     return {
       success: false,
-      error: error.message || "Failed to fetch books",
+      error: "Failed to fetch books",
       books: [],
     };
   }
@@ -200,11 +198,11 @@ export async function getBookById(bookId: string) {
         fileUrl: book.fileUrl, // Return the URL for the frontend
       },
     };
-  } catch (error: any) {
-    console.error("Get book error:", error);
+  } catch {
+    console.error("Get book error:");
     return {
       success: false,
-      error: error.message || "Failed to fetch book",
+      error: "Failed to fetch book",
     };
   }
 }
@@ -231,11 +229,11 @@ export async function updateReadingProgress(
     await book.save();
 
     return { success: true };
-  } catch (error: any) {
-    console.error("Update progress error:", error);
+  } catch {
+    console.error("Update progress error:");
     return {
       success: false,
-      error: error.message || "Failed to update progress",
+      error: "Failed to update progress",
     };
   }
 }
@@ -276,11 +274,11 @@ export async function createAnnotation(
         createdAt: annotation.createdAt?.toISOString(),
       },
     };
-  } catch (error: any) {
-    console.error("Create annotation error:", error);
+  } catch {
+    console.error("Create annotation error:");
     return {
       success: false,
-      error: error.message || "Failed to create annotation",
+      error: "Failed to create annotation",
     };
   }
 }
@@ -305,15 +303,15 @@ export async function getBookAnnotations(bookId: string) {
         pageNumber: doc.pageNumber,
         selectedText: doc.selectedText,
         color: doc.color,
-        explanation: (doc as any).explanation, // Cast if explanation is not in interface yet
+        explanation: doc.explanation,
         createdAt: doc.createdAt?.toISOString(),
       })),
     };
-  } catch (error: any) {
-    console.error("Get annotations error:", error);
+  } catch {
+    console.error("Get annotations error:");
     return {
       success: false,
-      error: error.message || "Failed to fetch annotations",
+      error: "Failed to fetch annotations",
       annotations: [],
     };
   }
@@ -339,11 +337,11 @@ export async function deleteAnnotation(annotationId: string) {
     await Annotation.deleteOne({ _id: annotationId });
 
     return { success: true };
-  } catch (error: any) {
-    console.error("Delete annotation error:", error);
+  } catch {
+    console.error("Delete annotation error:");
     return {
       success: false,
-      error: error.message || "Failed to delete annotation",
+      error: "Failed to delete annotation",
     };
   }
 }
@@ -368,16 +366,15 @@ export async function saveAnnotationExplanation(
       return { success: false, error: "Unauthorized or Annotation not found" };
     }
 
-    // Using any to bypass TS check if interface is missing it
-    (annotation as any).explanation = explanation;
+    annotation.explanation = explanation;
     await annotation.save();
 
     return { success: true };
-  } catch (error: any) {
-    console.error("Save explanation error:", error);
+  } catch {
+    console.error("Save explanation error:");
     return {
       success: false,
-      error: error.message || "Failed to save explanation",
+      error: "Failed to save explanation",
     };
   }
 }
@@ -400,8 +397,8 @@ export async function deleteBook(bookId: string) {
     if (book.storagePath) {
       try {
         await fs.unlink(book.storagePath);
-      } catch (error) {
-        console.error("Failed to delete file from disk:", error);
+      } catch {
+        console.error("Failed to delete file from disk:");
       }
     }
 
@@ -412,11 +409,11 @@ export async function deleteBook(bookId: string) {
     await Book.deleteOne({ _id: bookId });
 
     return { success: true };
-  } catch (error: any) {
-    console.error("Delete book error:", error);
+  } catch {
+    console.error("Delete book error:");
     return {
       success: false,
-      error: error.message || "Failed to delete book",
+      error: "Failed to delete book",
     };
   }
 }
@@ -439,11 +436,11 @@ export async function updateBook(bookId: string, newTitle: string) {
     await book.save();
 
     return { success: true };
-  } catch (error: any) {
-    console.error("Update book error:", error);
+  } catch {
+    console.error("Update book error:");
     return {
       success: false,
-      error: error.message || "Failed to update book",
+      error: "Failed to update book",
     };
   }
 }

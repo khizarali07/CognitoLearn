@@ -25,11 +25,11 @@ export async function explainText(text: string) {
       success: true,
       explanation,
     };
-  } catch (error: any) {
-    console.error("AI Explanation error:", error);
+  } catch {
+    console.error("AI Explanation error:");
     return {
       success: false,
-      error: error.message || "Failed to generate explanation",
+      error: "Failed to generate explanation",
     };
   }
 }
